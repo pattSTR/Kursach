@@ -1,0 +1,93 @@
+@page "{id:int}"
+@model RelaxMassage.Pages.Admin.Masters.EditModel
+@{
+    ViewData["Title"] = "Редактировать мастера";
+    Layout = null;
+}
+
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - RelaxMassage</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" />
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet" />
+    <link href="~/css/site.css" rel="stylesheet" />
+</head>
+<body>
+    <div class="d-flex">
+        <partial name="/Pages/Admin/Shared/_AdminSidebar.cshtml" />
+        <div class="flex-grow-1 p-4" style="background:#f8f9fa; min-height:100vh;">
+            <h2 class="mb-4"><i class="bi bi-pencil"></i> Редактировать мастера</h2>
+
+            <div class="row justify-content-center">
+                <div class="col-lg-8">
+                    <div class="card shadow-sm">
+                        <div class="card-body p-4">
+                            <form method="post" enctype="multipart/form-data">
+                                <input type="hidden" asp-for="Master.Id" />
+                                <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+                                <div class="mb-3">
+                                    <label asp-for="Master.FullName" class="form-label">ФИО</label>
+                                    <input asp-for="Master.FullName" class="form-control" required />
+                                    <span asp-validation-for="Master.FullName" class="text-danger"></span>
+                                </div>
+                                <div class="mb-3">
+                                    <label asp-for="Master.Specialization" class="form-label">Специализация</label>
+                                    <input asp-for="Master.Specialization" class="form-control" />
+                                </div>
+                                <div class="mb-3">
+                                    <label asp-for="Master.Description" class="form-label">Описание</label>
+                                    <textarea asp-for="Master.Description" class="form-control" rows="3"></textarea>
+                                </div>
+                                <div class="row mb-3">
+                                    <div class="col-md-6">
+                                        <label class="form-label">Фото мастера</label>
+                                        @if (!string.IsNullOrEmpty(Model.Master.PhotoPath))
+                                        {
+                                            <div class="mb-2">
+                                                <img src="@Model.Master.PhotoPath" alt="Текущее фото" style="max-height:80px;border-radius:50%;" />
+                                            </div>
+                                        }
+                                        <input type="file" name="PhotoFile" class="form-control" accept="image/*" />
+                                        <small class="text-muted">Оставьте пустым, чтобы сохранить текущее</small>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <label asp-for="Master.ExperienceYears" class="form-label">Опыт (лет)</label>
+                                        <input asp-for="Master.ExperienceYears" class="form-control" type="number" min="0" required />
+                                    </div>
+                                </div>
+                                <div class="mb-3">
+                                    <label class="form-label">Услуги</label>
+                                    <div class="row">
+                                        @foreach (var s in Model.AllServices)
+                                        {
+                                            <div class="col-md-4">
+                                                <div class="form-check">
+                                                    <input class="form-check-input" type="checkbox" name="SelectedServiceIds" value="@s.Id"
+                                                           id="svc_@s.Id" @(Model.SelectedServiceIds.Contains(s.Id) ? "checked" : "") />
+                                                    <label class="form-check-label" for="svc_@s.Id">@s.Name</label>
+                                                </div>
+                                            </div>
+                                        }
+                                    </div>
+                                </div>
+                                <div class="d-flex justify-content-between">
+                                    <a asp-page="Index" class="btn btn-outline-secondary"><i class="bi bi-arrow-left"></i> Назад</a>
+                                    <button type="submit" class="btn btn-success"><i class="bi bi-check-lg"></i> Сохранить</button>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

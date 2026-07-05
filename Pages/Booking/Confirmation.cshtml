@@ -1,0 +1,93 @@
+@page
+@model RelaxMassage.Pages.Booking.ConfirmationModel
+@{
+    ViewData["Title"] = "Запись подтверждена";
+}
+
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-md-8 col-lg-6">
+            @if (Model.Appointment == null)
+            {
+                <div class="text-center py-5">
+                    <h3>Запись не найдена</h3>
+                    <a asp-page="/Index" class="btn btn-primary mt-3">На главную</a>
+                </div>
+            }
+            else
+            {
+                <div class="card border-0 shadow text-center">
+                    <div class="card-body p-5">
+                        <div class="rounded-circle mx-auto mb-4 d-flex align-items-center justify-content-center bg-success" style="width:100px;height:100px;">
+                            <i class="bi bi-check-lg display-1 text-white"></i>
+                        </div>
+                        <h2 class="fw-bold text-success mb-2">Запись подтверждена!</h2>
+                        <p class="text-muted mb-4">Номер вашей записи: <strong>#@Model.Appointment.Id</strong></p>
+
+                        <div class="card bg-light border-0 mb-4">
+                            <div class="card-body p-4">
+                                <table class="table table-borderless mb-0">
+                                    <tr>
+                                        <td class="text-muted text-start" style="width:45%">Услуга</td>
+                                        <td class="fw-semibold text-start">@Model.Appointment.Service?.Name</td>
+                                    </tr>
+                                    <tr>
+                                        <td class="text-muted text-start">Мастер</td>
+                                        <td class="fw-semibold text-start">@Model.Appointment.Master?.FullName</td>
+                                    </tr>
+                                    <tr>
+                                        <td class="text-muted text-start">Дата</td>
+                                        <td class="fw-semibold text-start">@Model.Appointment.AppointmentDate.ToString("dd.MM.yyyy")</td>
+                                    </tr>
+                                    <tr>
+                                        <td class="text-muted text-start">Время</td>
+                                        <td class="fw-semibold text-start">@Model.Appointment.AppointmentTime.ToString(@"hh\:mm")</td>
+                                    </tr>
+                                    @if (!string.IsNullOrEmpty(Model.Appointment.GuestName))
+                                    {
+                                        <tr>
+                                            <td class="text-muted text-start">Имя</td>
+                                            <td class="fw-semibold text-start">@Model.Appointment.GuestName</td>
+                                        </tr>
+                                    }
+                                    @if (!string.IsNullOrEmpty(Model.Appointment.GuestPhone))
+                                    {
+                                        <tr>
+                                            <td class="text-muted text-start">Телефон</td>
+                                            <td class="fw-semibold text-start">@Model.Appointment.GuestPhone</td>
+                                        </tr>
+                                    }
+                                    @if (!string.IsNullOrEmpty(Model.Appointment.Comment))
+                                    {
+                                        <tr>
+                                            <td class="text-muted text-start">Комментарий</td>
+                                            <td class="fw-semibold text-start">@Model.Appointment.Comment</td>
+                                        </tr>
+                                    }
+                                    <tr>
+                                        <td class="text-muted text-start">Статус</td>
+                                        <td class="text-start"><span class="badge bg-warning text-dark rounded-pill">Новая</span></td>
+                                    </tr>
+                                </table>
+                            </div>
+                        </div>
+
+                        <p class="text-muted small mb-4">
+                            Мы свяжемся с вами для подтверждения записи.<br />
+                            Сохраните номер записи: <strong>#@Model.Appointment.Id</strong>
+                        </p>
+
+                        <div class="d-flex justify-content-center gap-3">
+                            <a asp-page="/Index" class="btn btn-outline-primary">
+                                <i class="bi bi-house"></i> На главную
+                            </a>
+                            <a asp-page="/Services/Index" class="btn btn-primary">
+                                <i class="bi bi-flower2"></i> Ещё услуги
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            }
+        </div>
+    </div>
+</div>

@@ -1,0 +1,187 @@
+@page
+@model RelaxMassage.Pages.Masters.DetailsModel
+@{
+    ViewData["Title"] = Model.Master?.FullName ?? "Детали мастера";
+    var dayNames = new[] { "", "Понедельник", "Вторник", "Среда", "Четверг", "Пятница", "Суббота", "Воскресенье" };
+}
+
+<div class="container py-5">
+    <nav aria-label="breadcrumb" class="mb-4">
+        <ol class="breadcrumb">
+            <li class="breadcrumb-item"><a asp-page="/Index">Главная</a></li>
+            <li class="breadcrumb-item"><a asp-page="/Masters/Index">Мастера</a></li>
+            <li class="breadcrumb-item active" aria-current="page">@Model.Master?.FullName</li>
+        </ol>
+    </nav>
+
+    @if (Model.Master == null)
+    {
+        <div class="text-center py-5">
+            <h3>Мастер не найден</h3>
+            <a asp-page="/Masters/Index" class="btn btn-primary mt-3">Вернуться к мастерам</a>
+        </div>
+    }
+    else
+    {
+        <div class="row g-4">
+            <div class="col-lg-4">
+                <div class="card border-0 shadow-sm">
+                    <div class="card-body text-center p-4">
+                        <div class="rounded-circle mx-auto mb-3 overflow-hidden" style="width:130px;height:130px;">
+                            @if (!string.IsNullOrEmpty(Model.Master.PhotoPath))
+                            {
+                                <img src="@Model.Master.PhotoPath" alt="@Model.Master.FullName" style="width:100%;height:100%;object-fit:cover;" />
+                            }
+                            else
+                            {
+                                <div class="d-flex align-items-center justify-content-center bg-success text-white w-100 h-100">
+                                    <i class="bi bi-person display-1"></i>
+                                </div>
+                            }
+                        </div>
+                        <h3 class="fw-bold mb-1">@Model.Master.FullName</h3>
+                        <p class="text-primary mb-3">@Model.Master.Specialization</p>
+                        <div class="d-flex justify-content-center gap-3 mb-3">
+                            <span class="badge bg-success-subtle text-success rounded-pill px-3 py-2">
+                                <i class="bi bi-award"></i> Стаж: @Model.Master.ExperienceYears лет
+                            </span>
+                        </div>
+                        <p class="text-muted">@Model.Master.Description</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-lg-8">
+                <ul class="nav nav-pills mb-4" role="tablist">
+                    <li class="nav-item">
+                        <button class="nav-link active" data-bs-toggle="pill" data-bs-target="#tab-schedule">
+                            <i class="bi bi-calendar3"></i> Расписание
+                        </button>
+                    </li>
+                    <li class="nav-item">
+                        <button class="nav-link" data-bs-toggle="pill" data-bs-target="#tab-services">
+                            <i class="bi bi-flower2"></i> Услуги
+                        </button>
+                    </li>
+                    <li class="nav-item">
+                        <button class="nav-link" data-bs-toggle="pill" data-bs-target="#tab-reviews">
+                            <i class="bi bi-star"></i> Отзывы
+                        </button>
+                    </li>
+                </ul>
+
+                <div class="tab-content">
+                    <div class="tab-pane fade show active" id="tab-schedule">
+                        <div class="card border-0 shadow-sm">
+                            <div class="card-body">
+                                <h5 class="fw-semibold mb-3">Расписание работы</h5>
+                                <div class="table-responsive">
+                                    <table class="table table-hover align-middle mb-0">
+                                        <thead class="table-light">
+                                            <tr>
+                                                <th>День</th>
+                                                <th>Время</th>
+                                                <th>Статус</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            @for (int d = 1; d <= 7; d++)
+                                            {
+                                                var schedule = Model.Schedules.FirstOrDefault(s => s.DayOfWeek == d);
+                                                <tr>
+                                                    <td class="fw-semibold">@dayNames[d]</td>
+                                                    @if (schedule != null && schedule.IsWorking)
+                                                    {
+                                                        <td>@schedule.StartTime.ToString(@"hh\:mm") - @schedule.EndTime.ToString(@"hh\:mm")</td>
+                                                        <td><span class="badge bg-success rounded-pill">Работает</span></td>
+                                                    }
+                                                    else if (d == 7)
+                                                    {
+                                                        <td class="text-muted">—</td>
+                                                        <td><span class="badge bg-secondary rounded-pill">Выходной</span></td>
+                                                    }
+                                                    else
+                                                    {
+                                                        <td class="text-muted">—</td>
+                                                        <td><span class="badge bg-secondary rounded-pill">Не задано</span></td>
+                                                    }
+                                                </tr>
+                                            }
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="tab-pane fade" id="tab-services">
+                        @if (!Model.Services.Any())
+                        {
+                            <div class="text-center py-4 text-muted">Нет услуг</div>
+                        }
+                        else
+                        {
+                            <div class="list-group">
+                                @foreach (var svc in Model.Services)
+                                {
+                                    <a asp-page="/Services/Details" asp-route-id="@svc.Id"
+                                       class="list-group-item list-group-item-action d-flex justify-content-between align-items-center">
+                                        <div>
+                                            <div class="fw-semibold">@svc.Name</div>
+                                            <small class="text-muted">@svc.DurationMinutes мин</small>
+                                        </div>
+                                        <span class="text-primary fw-bold">@svc.Price.ToString("N0") Br</span>
+                                    </a>
+                                }
+                            </div>
+                        }
+                    </div>
+
+                    <div class="tab-pane fade" id="tab-reviews">
+                        @if (!Model.Reviews.Any())
+                        {
+                            <div class="text-center py-4 text-muted">Пока нет отзывов</div>
+                        }
+                        else
+                        {
+                            @foreach (var review in Model.Reviews)
+                            {
+                                <div class="card border-0 shadow-sm mb-3">
+                                    <div class="card-body">
+                                        <div class="d-flex justify-content-between align-items-start mb-2">
+                                            <div>
+                                                <strong>@(review.Client != null ? $"{review.Client.FirstName} {review.Client.LastName}" : "Аноним")</strong>
+                                                <br />
+                                                <small class="text-muted">@review.CreatedAt.ToLocalTime().ToString("dd.MM.yyyy")</small>
+                                            </div>
+                                            <div class="text-warning">
+                                                @for (int i = 1; i <= 5; i++)
+                                                {
+                                                    <i class="bi @(i <= review.Rating ? "bi-star-fill" : "bi-star")"></i>
+                                                }
+                                            </div>
+                                        </div>
+                                        <p class="mb-0 text-muted">@review.Comment</p>
+                                    </div>
+                                </div>
+                            }
+                        }
+                    </div>
+                </div>
+
+                <div class="mt-4">
+                    <a asp-page="/Booking/Index" asp-route-masterId="@Model.Master.Id"
+                       class="btn btn-primary btn-lg">
+                        <i class="bi bi-calendar-check"></i> Записаться к мастеру
+                    </a>
+                </div>
+            </div>
+        </div>
+    }
+</div>
+
+@section Scripts {
+    <style>
+        .bg-success-subtle { background-color: rgba(25,135,84,.1)!important; }
+    </style>
+}

@@ -1,0 +1,80 @@
+@page
+@model RelaxMassage.Pages.Masters.IndexModel
+@{
+    ViewData["Title"] = "Наши мастера";
+}
+
+<div class="container py-5">
+    <div class="text-center mb-5">
+        <h1 class="display-5 fw-bold">Наши мастера</h1>
+        <p class="lead text-muted">Профессионалы, которые позаботятся о вашем здоровье</p>
+    </div>
+
+    @if (!Model.Masters.Any())
+    {
+        <div class="text-center py-5">
+            <i class="bi bi-people display-1 text-muted"></i>
+            <h4 class="mt-3 text-muted">Мастера пока не добавлены</h4>
+        </div>
+    }
+    else
+    {
+        <div class="row row-cols-1 row-cols-md-2 row-cols-lg-3 g-4">
+            @foreach (var master in Model.Masters)
+            {
+                <div class="col">
+                    <div class="card h-100 shadow-sm border-0 hover-shadow">
+                        <div class="card-body text-center pt-4 pb-3">
+                            <div class="rounded-circle mx-auto mb-3 overflow-hidden" style="width:100px;height:100px;">
+                                @if (!string.IsNullOrEmpty(master.PhotoPath))
+                                {
+                                    <img src="@master.PhotoPath" alt="@master.FullName" style="width:100%;height:100%;object-fit:cover;" />
+                                }
+                                else
+                                {
+                                    <div class="d-flex align-items-center justify-content-center bg-success text-white w-100 h-100">
+                                        <i class="bi bi-person display-4"></i>
+                                    </div>
+                                }
+                            </div>
+                            <h5 class="card-title fw-bold mb-1">@master.FullName</h5>
+                            <p class="text-primary mb-2">@master.Specialization</p>
+                            <div class="d-flex justify-content-center align-items-center text-muted small mb-3">
+                                <i class="bi bi-award me-1"></i>
+                                Стаж: @master.ExperienceYears @GetYearWord(master.ExperienceYears)
+                            </div>
+                            <p class="card-text text-muted small">
+                                @(master.Description.Length > 100 ? master.Description[..100] + "..." : master.Description)
+                            </p>
+                        </div>
+                        <div class="card-footer bg-white border-0 text-center pb-4">
+                            <a asp-page="/Masters/Details" asp-route-id="@master.Id"
+                               class="btn btn-primary rounded-pill px-4">
+                                <i class="bi bi-person-lines-fill"></i> Подробнее
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            }
+        </div>
+    }
+</div>
+
+@functions {
+    string GetYearWord(int years)
+    {
+        int lastTwo = years % 100;
+        int lastOne = years % 10;
+        if (lastTwo >= 11 && lastTwo <= 19) return "лет";
+        if (lastOne == 1) return "год";
+        if (lastOne >= 2 && lastOne <= 4) return "года";
+        return "лет";
+    }
+}
+
+@section Scripts {
+    <style>
+        .hover-shadow { transition: transform 0.2s, box-shadow 0.2s; }
+        .hover-shadow:hover { transform: translateY(-4px); box-shadow: 0 .5rem 1rem rgba(0,0,0,.15)!important; }
+    </style>
+}

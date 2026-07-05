@@ -1,0 +1,124 @@
+@page
+@model RelaxMassage.Pages.Client.ReviewsModel
+@{
+    ViewData["Title"] = "Мои отзывы";
+}
+
+<div class="container py-5">
+    <div class="d-flex align-items-center mb-4">
+        <a asp-page="/Client/Profile" class="btn btn-outline-secondary btn-sm me-2"><i class="bi bi-person"></i> Профиль</a>
+        <a asp-page="/Client/Appointments" class="btn btn-outline-secondary btn-sm me-2"><i class="bi bi-calendar-check"></i> Мои записи</a>
+    </div>
+
+    <h2 class="mb-4"><i class="bi bi-star"></i> Мои отзывы</h2>
+
+    @if (Model.StatusMessage != null)
+    {
+        <div class="alert alert-success alert-dismissible fade show" role="alert">
+            <i class="bi bi-check-circle"></i> @Model.StatusMessage
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    }
+
+    <div class="row">
+        <div class="col-lg-6 mb-4">
+            <div class="card shadow-sm">
+                <div class="card-header bg-success text-white">
+                    <i class="bi bi-pencil-square"></i> Написать отзыв
+                </div>
+                <div class="card-body">
+                    <form method="post">
+                        <div class="mb-3">
+                            <label class="form-label">Услуга</label>
+                            <select asp-for="ServiceId" class="form-select" asp-items="@(new SelectList(Model.CompletedAppointments.Select(a => a.Service).DistinctBy(s => s?.Id).Where(s => s != null), "Id", "Name"))">
+                                <option value="">— Не выбрана —</option>
+                            </select>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Мастер</label>
+                            <select asp-for="MasterId" class="form-select" asp-items="@(new SelectList(Model.CompletedAppointments.Select(a => a.Master).DistinctBy(m => m?.Id).Where(m => m != null), "Id", "FullName"))">
+                                <option value="">— Не выбран —</option>
+                            </select>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Оценка</label>
+                            <div id="rating-stars">
+                                @for (int i = 1; i <= 5; i++)
+                                {
+                                    <i class="bi bi-star-fill fs-4 text-warning star-btn" data-value="@i"
+                                       onclick="setRating(@i)" style="cursor:pointer;"></i>
+                                }
+                            </div>
+                            <input type="hidden" asp-for="Rating" id="ratingInput" value="5" />
+                        </div>
+                        <div class="mb-3">
+                            <label asp-for="Comment" class="form-label">Комментарий</label>
+                            <textarea asp-for="Comment" class="form-control" rows="4" required placeholder="Расскажите о вашем опыте..."></textarea>
+                            <span asp-validation-for="Comment" class="text-danger"></span>
+                        </div>
+                        <button type="submit" class="btn btn-success w-100"><i class="bi bi-send"></i> Отправить отзыв</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-6">
+            <h5 class="mb-3">Ваши отзывы</h5>
+            @if (Model.Reviews.Any())
+            {
+                @foreach (var r in Model.Reviews)
+                {
+                    <div class="card mb-3 shadow-sm">
+                        <div class="card-body">
+                            <div class="d-flex justify-content-between align-items-start mb-2">
+                                <div>
+                                    @if (r.Service != null)
+                                    {
+                                        <span class="badge bg-light text-dark me-1">@r.Service.Name</span>
+                                    }
+                                    @if (r.Master != null)
+                                    {
+                                        <span class="badge bg-light text-dark">@r.Master.FullName</span>
+                                    }
+                                </div>
+                                <span class="text-muted small">@r.CreatedAt.ToString("dd.MM.yyyy")</span>
+                            </div>
+                            <div class="mb-2">
+                                @for (int i = 1; i <= 5; i++)
+                                {
+                                    <i class="bi bi-star-fill @(i <= r.Rating ? "text-warning" : "text-muted")"></i>
+                                }
+                            </div>
+                            <p class="mb-0">@r.Comment</p>
+                            @if (r.IsApproved)
+                            {
+                                <span class="badge bg-success mt-2">Одобрено</span>
+                            }
+                            else
+                            {
+                                <span class="badge bg-warning text-dark mt-2">На модерации</span>
+                            }
+                        </div>
+                    </div>
+                }
+            }
+            else
+            {
+                <div class="alert alert-secondary">У вас пока нет отзывов.</div>
+            }
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    <script>
+        function setRating(val) {
+            document.getElementById('ratingInput').value = val;
+            document.querySelectorAll('.star-btn').forEach(function (s) {
+                s.classList.toggle('text-warning', parseInt(s.dataset.value) <= val);
+                s.classList.toggle('text-muted', parseInt(s.dataset.value) > val);
+            });
+        }
+    </script>
+}

@@ -1,0 +1,102 @@
+@page
+@model RelaxMassage.Pages.Admin.Reviews.IndexModel
+@{
+    ViewData["Title"] = "Управление отзывами";
+    Layout = null;
+}
+
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - RelaxMassage</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" />
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet" />
+    <link href="~/css/site.css" rel="stylesheet" />
+</head>
+<body>
+    <div class="d-flex">
+        <partial name="/Pages/Admin/Shared/_AdminSidebar.cshtml" />
+        <div class="flex-grow-1 p-4" style="background:#f8f9fa; min-height:100vh;">
+            <h2 class="mb-4"><i class="bi bi-star"></i> Отзывы</h2>
+
+            @if (Model.StatusMessage != null)
+            {
+                <div class="alert alert-success alert-dismissible fade show">
+                    @Model.StatusMessage
+                    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                </div>
+            }
+
+            <div class="card shadow-sm">
+                <div class="card-body">
+                    <div class="table-responsive">
+                        <table class="table table-hover align-middle mb-0">
+                            <thead class="table-light">
+                                <tr>
+                                    <th>Клиент</th>
+                                    <th>Услуга</th>
+                                    <th>Мастер</th>
+                                    <th>Оценка</th>
+                                    <th>Комментарий</th>
+                                    <th>Дата</th>
+                                    <th>Статус</th>
+                                    <th>Действия</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach (var r in Model.Reviews)
+                                {
+                                    <tr>
+                                        <td>@(r.Client != null ? $"{r.Client.FirstName} {r.Client.LastName}" : "—")</td>
+                                        <td><span class="badge bg-light text-dark">@r.Service?.Name</span></td>
+                                        <td>@r.Master?.FullName</td>
+                                        <td>
+                                            @for (int i = 1; i <= 5; i++)
+                                            {
+                                                <i class="bi bi-star-fill @(i <= r.Rating ? "text-warning" : "text-muted")"></i>
+                                            }
+                                        </td>
+                                        <td style="max-width:250px;">
+                                            <small>@r.Comment</small>
+                                        </td>
+                                        <td class="text-nowrap">@r.CreatedAt.ToString("dd.MM.yyyy")</td>
+                                        <td>
+                                            @if (r.IsApproved)
+                                            {
+                                                <span class="badge bg-success">Одобрено</span>
+                                            }
+                                            else
+                                            {
+                                                <span class="badge bg-warning text-dark">На модерации</span>
+                                            }
+                                        </td>
+                                        <td>
+                                            <form method="post" asp-page-handler="ToggleApproval" asp-route-id="@r.Id" class="d-inline">
+                                                @if (r.IsApproved)
+                                                {
+                                                    <button class="btn btn-outline-warning btn-sm" title="Скрыть"><i class="bi bi-eye-slash"></i></button>
+                                                }
+                                                else
+                                                {
+                                                    <button class="btn btn-outline-success btn-sm" title="Одобрить"><i class="bi bi-eye"></i></button>
+                                                }
+                                            </form>
+                                        </td>
+                                    </tr>
+                                }
+                                @if (!Model.Reviews.Any())
+                                {
+                                    <tr><td colspan="8" class="text-center text-muted">Нет отзывов</td></tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

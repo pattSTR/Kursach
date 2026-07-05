@@ -1,0 +1,162 @@
+@page
+@model IndexModel
+@{
+    ViewData["Title"] = "Главная";
+}
+
+<section class="hero-section">
+    <div class="container">
+        <div class="row align-items-center min-vh-50">
+            <div class="col-lg-6 animate-fade-in">
+                <h1 class="display-4 fw-bold text-white">RelaxMassage</h1>
+                <p class="lead text-white-50 mb-4">Профессиональный массаж для вашего здоровья и красоты. Услуги лучших массажистов Минска.</p>
+                <div class="d-flex gap-3">
+                    <a href="/Booking" class="btn btn-light btn-lg"><i class="bi bi-calendar-check"></i> Записаться</a>
+                    <a asp-page="/Index" asp-fragment="about" class="btn btn-outline-light btn-lg">Подробнее</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="bg-white">
+    <div class="container">
+        <h2 class="section-title">Почему выбирают нас</h2>
+        <p class="section-subtitle">Мы создаём атмосферу гармонии и заботы о каждом клиенте</p>
+        <div class="row g-4">
+            <div class="col-md-6 col-lg-3">
+                <div class="feature-card">
+                    <div class="feature-icon"><i class="bi bi-award"></i></div>
+                    <h5>Профессионализм</h5>
+                    <p>Наши мастера — сертифицированные специалисты с опытом работы от 5 лет</p>
+                </div>
+            </div>
+            <div class="col-md-6 col-lg-3">
+                <div class="feature-card">
+                    <div class="feature-icon"><i class="bi bi-clock-history"></i></div>
+                    <h5>Удобство</h5>
+                    <p>Онлайн-запись, гибкое расписание и удобное расположение в центре города</p>
+                </div>
+            </div>
+            <div class="col-md-6 col-lg-3">
+                <div class="feature-card">
+                    <div class="feature-icon"><i class="bi bi-heart"></i></div>
+                    <h5>Расслабление</h5>
+                    <p>Спокойная атмосфера, приятная музыка и ароматерапия для полного релакса</p>
+                </div>
+            </div>
+            <div class="col-md-6 col-lg-3">
+                <div class="feature-card">
+                    <div class="feature-icon"><i class="bi bi-gem"></i></div>
+                    <h5>Качество</h5>
+                    <p>Используем только профессиональные масла и сертифицированное оборудование</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+@if (Model.PopularServices.Any())
+{
+    <section class="bg-cream">
+        <div class="container">
+            <h2 class="section-title">Популярные услуги</h2>
+            <p class="section-subtitle">Наиболее востребованные процедуры нашего салона</p>
+            <div class="row g-4">
+                @foreach (var service in Model.PopularServices)
+                {
+                    <div class="col-md-6 col-lg-3">
+                        <div class="service-card">
+                            <div class="service-card-img" style="overflow:hidden;">
+                                @if (!string.IsNullOrEmpty(service.ImagePath))
+                                {
+                                    <img src="@service.ImagePath" alt="@service.Name" style="width:100%;height:100%;object-fit:cover;" />
+                                }
+                                else
+                                {
+                                    <i class="bi bi-flower2"></i>
+                                }
+                            </div>
+                            <div class="card-body">
+                                <span class="badge bg-light text-muted mb-2">@service.Category?.Name</span>
+                                <h5 class="card-title">@service.Name</h5>
+                                <p class="card-text text-truncate-2">@service.Description</p>
+                                <div class="d-flex justify-content-between align-items-center mt-3">
+                                    <span class="service-price">@service.Price.ToString("N0") Br</span>
+                                    <span class="service-duration"><i class="bi bi-clock"></i> @service.DurationMinutes мин</span>
+                                </div>
+                                <a asp-page="/Services/Details" asp-route-id="@service.Id" class="btn btn-primary-green w-100 mt-3">Подробнее</a>
+                            </div>
+                        </div>
+                    </div>
+                }
+            </div>
+            <div class="text-center mt-4">
+                <a asp-page="/Services/Index" class="btn btn-outline-green">Все услуги</a>
+            </div>
+        </div>
+    </section>
+}
+
+<section class="about-section" id="about">
+    <div class="container">
+        <div class="row align-items-center g-5">
+            <div class="col-lg-6">
+                <h2 class="section-title text-start">О нашем салоне</h2>
+                <p class="lead">RelaxMassage — это место, где забота о вашем здоровье и комфорте становится нашим приоритетом.</p>
+                <p>Мы предлагаем широкий спектр массажных услуг: от классического лечебного массажа до расслабляющих спа-процедур. Каждая сессия проводится индивидуально, с учётом ваших пожеланий и особенностей организма.</p>
+                <p>Наша команда — это профессиональные массажисты с многолетним опытом, которые постоянно повышают свою квалификацию и осваивают новые техники.</p>
+                <a asp-page="/Services/Index" class="btn btn-primary-green mt-2">Наши услуги</a>
+            </div>
+            <div class="col-lg-6">
+                <div id="yandexMap" style="border-radius:12px;overflow:hidden;box-shadow:0 4px 16px rgba(0,0,0,0.12);height:350px;"></div>
+                <script src="https://api-maps.yandex.ru/2.1/?lang=ru_RU" type="text/javascript"></script>
+                <script type="text/javascript">
+                    ymaps.ready(function() {
+                        var map = new ymaps.Map("yandexMap", {
+                            center: [53.9008, 27.5525],
+                            zoom: 17,
+                            controls: ['zoomControl']
+                        });
+                        var placemark = new ymaps.Placemark([53.9008, 27.5525], {
+                            balloonContent: 'г. Минск, ул. Неманская, 9'
+                        }, {
+                            preset: 'islands#redDotIcon'
+                        });
+                        map.geoObjects.add(placemark);
+                    });
+                </script>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="bg-white" id="contacts">
+    <div class="container">
+        <h2 class="section-title">Контакты</h2>
+        <p class="section-subtitle">Свяжитесь с нами любым удобным способом</p>
+        <div class="row g-4">
+            <div class="col-md-4">
+                <div class="contact-card">
+                    <h5><i class="bi bi-geo-alt"></i> Адрес</h5>
+                    <p>г. Минск, ул. Неманская, 9</p>
+                    <p class="text-muted small">2 этаж, офис 201</p>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="contact-card">
+                    <h5><i class="bi bi-telephone"></i> Телефон</h5>
+                    <p>+375 (29) 123-45-67</p>
+                    <p class="text-muted small">Звоните с 9:00 до 19:00</p>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="contact-card">
+                    <h5><i class="bi bi-envelope"></i> Email</h5>
+                    <p>info@relaxmassage.by</p>
+                    <p class="text-muted small">Ответим в течение 24 часов</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>

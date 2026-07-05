@@ -1,0 +1,129 @@
+@page
+@model RelaxMassage.Pages.Client.AppointmentsModel
+@{
+    ViewData["Title"] = "Мои записи";
+}
+
+<div class="container py-5">
+    <div class="d-flex align-items-center mb-4">
+        <a asp-page="/Client/Profile" class="btn btn-outline-secondary btn-sm me-2"><i class="bi bi-person"></i> Профиль</a>
+        <a asp-page="/Client/Reviews" class="btn btn-outline-secondary btn-sm me-2"><i class="bi bi-star"></i> Мои отзывы</a>
+    </div>
+
+    <h2 class="mb-4"><i class="bi bi-calendar-check"></i> Мои записи</h2>
+
+    @if (Model.StatusMessage != null)
+    {
+        <div class="alert alert-info alert-dismissible fade show" role="alert">
+            <i class="bi bi-info-circle"></i> @Model.StatusMessage
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    }
+
+    <h4 class="mb-3">Предстоящие записи</h4>
+    @if (Model.UpcomingAppointments.Any())
+    {
+        <div class="table-responsive mb-5">
+            <table class="table table-hover align-middle">
+                <thead class="table-light">
+                    <tr>
+                        <th>Дата</th>
+                        <th>Время</th>
+                        <th>Услуга</th>
+                        <th>Мастер</th>
+                        <th>Статус</th>
+                        <th></th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var a in Model.UpcomingAppointments)
+                    {
+                        <tr>
+                            <td>@a.AppointmentDate.ToString("dd.MM.yyyy")</td>
+                            <td>@a.AppointmentTime.ToString(@"hh\:mm")</td>
+                            <td>@a.Service?.Name</td>
+                            <td>@a.Master?.FullName</td>
+                            <td>
+                                @switch (a.Status)
+                                {
+                                    case AppointmentStatus.New:
+                                        <span class="badge bg-warning text-dark">Новая</span>
+                                        break;
+                                    case AppointmentStatus.Confirmed:
+                                        <span class="badge bg-success">Подтверждена</span>
+                                        break;
+                                    case AppointmentStatus.Completed:
+                                        <span class="badge bg-secondary">Выполнена</span>
+                                        break;
+                                    case AppointmentStatus.Cancelled:
+                                        <span class="badge bg-danger">Отменена</span>
+                                        break;
+                                }
+                            </td>
+                            <td>
+                                @if (a.Status == AppointmentStatus.New || a.Status == AppointmentStatus.Confirmed)
+                                {
+                                    <form method="post" asp-page-handler="Cancel" asp-route-id="@a.Id" class="d-inline"
+                                          onsubmit="return confirm('Отменить запись?')">
+                                        <button type="submit" class="btn btn-outline-danger btn-sm"><i class="bi bi-x-circle"></i> Отменить</button>
+                                    </form>
+                                }
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+    else
+    {
+        <div class="alert alert-secondary">Нет предстоящих записей.</div>
+    }
+
+    <h4 class="mb-3">История посещений</h4>
+    @if (Model.PastAppointments.Any())
+    {
+        <div class="table-responsive">
+            <table class="table table-hover align-middle">
+                <thead class="table-light">
+                    <tr>
+                        <th>Дата</th>
+                        <th>Время</th>
+                        <th>Услуга</th>
+                        <th>Мастер</th>
+                        <th>Статус</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var a in Model.PastAppointments)
+                    {
+                        <tr>
+                            <td>@a.AppointmentDate.ToString("dd.MM.yyyy")</td>
+                            <td>@a.AppointmentTime.ToString(@"hh\:mm")</td>
+                            <td>@a.Service?.Name</td>
+                            <td>@a.Master?.FullName</td>
+                            <td>
+                                @switch (a.Status)
+                                {
+                                    case AppointmentStatus.Completed:
+                                        <span class="badge bg-secondary">Выполнена</span>
+                                        break;
+                                    case AppointmentStatus.Cancelled:
+                                        <span class="badge bg-danger">Отменена</span>
+                                        break;
+                                    default:
+                                        <span class="badge bg-light text-dark">—</span>
+                                        break;
+                                }
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+    else
+    {
+        <div class="alert alert-secondary">История пуста.</div>
+    }
+</div>
